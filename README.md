@@ -149,6 +149,14 @@ LICENSE          Apache-2.0
 
 Pandora 没有、Prism 补上的：**性能模块**、**上架指标量化**（1000 节点 / 30 深度 / 60 子节点直接标红）、**敏感权限标红清单**、**零权限**（走 OverlayManager，不需要 `SYSTEM_ALERT_WINDOW`）。
 
+## 质量保障
+
+- **单元测试**：`sample/src/ohosTest/` 下 12 个用例，覆盖配置合并、网络缓冲上限、采集熔断，在设备上跑，当前 `Tests run: 12, Failure: 0`。
+- **CI**：三条流水线分别守 release 闸门的判定逻辑、版本与包元数据一致性、文档链接。全部纯 Node，不需要鸿蒙 SDK。
+- **静态检查**：`code-linter.json5` 走 DevEco 官方推荐规则集。
+
+鸿蒙构建与设备测试放在本地（SDK 体积数 GB 且需许可，进不了 GitHub Actions）。`node scripts/preflight.js` 一键跑完云端那部分，并打印剩下两步的命令。
+
 ## 参与
 
 Issue 与 PR 都欢迎：[提交 Issue](https://github.com/DoubleWoo/prism-ohos/issues) / [发起 PR](https://github.com/DoubleWoo/prism-ohos/pulls)。开工前先看 [`CONTRIBUTING.md`](./CONTRIBUTING.md)——里面写了构建命令、注释规约（只写功能与逻辑，不写时间与版本）和一台机器上的完整验证流程。

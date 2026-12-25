@@ -10,6 +10,35 @@
 
 下面的条目按日期倒序记录这一版的开发过程。开发期使用的内部迭代编号（原 v1.3–v2.10）已从标题中移除，只留日期与主题，避免与对外版本线混读。
 
+### 2026-12-25 补上单元测试与 CI
+
+#### 12 个用例，跑在设备上
+
+`sample/src/ohosTest/` 新增 `PrismCore.test.ets`，覆盖三类不需要界面和系统能力就能判定的行为：
+
+- **配置合并**：默认模块开关、只传部分模块时其余回落到默认值、显式传 `false` 能关掉默认开启的模块、`mountOnStart` 单独可关、`reset` 回到初始状态；
+- **网络记录上限**：300 条条数上限淘汰最旧、2MB 字符预算淘汰、`clear` 清空；
+- **采集熔断**：`SafeRun` 正常路径原样返回、异常时返回兜底值且不冒泡。
+
+实测 `Tests run: 12, Failure: 0, Error: 0`，94ms。
+
+测试没能放进 `prism_har/src/ohosTest`：hvigor 对 HAR 模块的 `ohosTest` target 直接拒绝（`Hvigor task 'assembleHar' is not supported for building an 'ohosTest' target 'HAR'`），只能寄生在 entry 模块。由此带出一个约束——跨模块相对路径引用被 `useNormalizedOHMUrl` 禁掉，要深入测内部类只能用 `@prism/ohos/src/main/ets/...` 这种包路径。
+
+#### 三条 CI，都不依赖鸿蒙 SDK
+
+| 流水线 | 检查内容 |
+|---|---|
+| `guard` | `scripts/test-guard.js` 的 9 个场景：空目录、模块级依赖、no-op 放行、自身 name 不误判、注释不误报、lock 文件、深层嵌套、跳过构建产物、主包与 no-op 并存 |
+| `meta` | 两个包版本、示例应用 `versionName`、CHANGELOG 标题、tag 四者一致；包元数据字段非空 |
+| `docs` | README 与 docs 的本地链接、图片引用指向真实文件 |
+
+鸿蒙构建与设备测试进不了 GitHub Actions——SDK 需华为账号与许可、体积数 GB。这个边界写进了 `CONTRIBUTING.md`，并用 `scripts/preflight.js` 在本地把能自动化的部分串起来，再提示剩下两步的命令。
+
+#### 其他
+
+- 新增 `code-linter.json5`，DevEco Code Linter 读官方推荐规则集，测试代码与构建产物不参与检查；
+- `sample/build-profile.json5` 增加 `ohosTest` target，`prism_har` 上加了又回退（HAR 不支持）。
+
 ### 2026-12-25 开源文档重建，顺带修掉视图模块开关不生效
 
 #### 文档：从开发笔记整理成一套能对外用的文档

@@ -1,0 +1,21 @@
+{
+  // ArkTS 静态检查配置，DevEco Studio 的 Code Linter 读取此文件。
+  // 规则集取官方推荐，测试代码与构建产物不参与检查。
+  "files": [
+    "**/*.ets"
+  ],
+  "ignore": [
+    "**/src/ohosTest/**/*",
+    "**/src/test/**/*",
+    "**/mock/**/*",
+    "**/build/**/*",
+    "**/oh_modules/**/*",
+    "**/.preview/**/*"
+  ],
+  "ruleSet": [
+    "plugin:@performance/recommended",
+    "plugin:@typescript-eslint/recommended"
+  ],
+  "rules": {
+  }
+}

@@ -69,6 +69,45 @@ $hdc = "C:\Program Files\Huawei\DevEco Studio\sdk\default\openharmony\toolchains
 
 `aa start` 返回成功不代表画面已就绪，等 8–10 秒再操作。
 
+构建日志里会有一条 `Missing module info for local modules '@prism/ohos'`：样例工程用 `file:` 依赖引入本地 HAR，hvigor 无法把包名映射到工程内的模块名。这是提示性警告，不影响产物。
+
+## 测试
+
+单元测试在 `sample/src/ohosTest/`。**测试寄生在示例 App 而不是 `prism_har` 里**，因为 hvigor 明确不支持给 HAR 模块的 `ohosTest` target 打测试包（会报 `not supported for building an 'ohosTest' target 'HAR'`）。
+
+测试可以通过两种路径引用被测代码：
+
+- `@prism/ohos` —— 走公开 API，等同于宿主真实用法；
+- `@prism/ohos/src/main/ets/...` —— 深入内部类（`NetStore`、`SafeRun`）。注意 `useNormalizedOHMUrl` 下禁止跨模块相对路径引用，只能用包路径。
+
+覆盖范围是「不需要界面与系统能力就能判定」的部分：配置合并、网络记录的内存上限、采集熔断。视图 / 系统 / 崩溃这几个依赖 UIAbility 或 inspector 的模块不做单测，靠装机手测。
+
+```powershell
+# 1. 编测试包
+& "<hvigorw>" --mode module -p module=sample@ohosTest -p product=default -p buildMode=test `
+  assembleHap --no-daemon
+
+# 2. 装包
+& $hdc install -r "sample\build\default\outputs\ohosTest\sample-ohosTest-unsigned.hap"
+
+# 3. 执行
+& $hdc shell aa test -b com.prism.sample -m sample_test -s unittest OpenHarmonyTestRunner
+```
+
+最后一行出现 `Tests run: N, Failure: 0, Error: 0` 即通过。
+
+### CI 覆盖什么
+
+`.github/workflows/` 下三条流水线全部跑在纯 Node 上，不需要鸿蒙 SDK：
+
+| 流水线 | 检查内容 |
+|---|---|
+| `guard` | release 闸门判定逻辑，9 个场景（含「自身 name 不误判」「no-op 放行」「注释不误报」「跳过构建产物」） |
+| `meta` | 两个包版本、示例应用版本、CHANGELOG 标题、tag 四者一致；包元数据字段非空 |
+| `docs` | README 与 docs 里所有本地链接、图片引用指向真实存在的文件 |
+
+**构建与设备上的单元测试不在 CI 里**：鸿蒙 SDK 需要华为账号与许可，体积数 GB，塞进 GitHub Actions 不现实。这两步必须在本地过；`node scripts/preflight.js` 会把能自动化的部分跑一遍，再提示剩下两步的命令。
+
 ## 目录
 
 ```
@@ -82,8 +121,10 @@ prism_har/           主 HAR（@prism/ohos）
   src/main/cpp/      Native NAPI 桥接（dlopen 系统只读 HTTP 拦截器）
 prism-no-op/         空实现包（@prism/ohos-no-op）
 sample/              演示 App
+  src/main/          三个测试入口与演示数据
+  src/ohosTest/      单元测试（寄生在 entry，HAR 不支持 ohosTest target）
 hvigor/              构建期闸门插件
-scripts/             闸门 CLI 与公共核心
+scripts/             闸门 CLI、公共核心、CI 检查脚本
 docs/                文档
 ```
 
@@ -116,7 +157,9 @@ docs/                文档
 
 ## 提交前自检
 
+- [ ] `node scripts/preflight.js` 全绿（闸门判定 / 版本一致性 / 文档链接）
 - [ ] `assembleHap` debug 通过，无新增告警
+- [ ] `aa test` 输出 `Failure: 0, Error: 0`，改过逻辑的要相应补用例
 - [ ] 装到设备后七模块逐一点开过一遍，没有空白页、没有报错日志
 - [ ] 面板开关十次、切 tab 二十次，内存不持续上涨
 - [ ] `node scripts/check-prism.js release --root .` 在移除依赖的情况下通过、保留依赖时失败

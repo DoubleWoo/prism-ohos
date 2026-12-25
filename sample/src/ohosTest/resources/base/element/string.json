@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_test_desc",
+      "value": "Prism 单元测试承载模块"
+    },
+    {
+      "name": "TestAbility_desc",
+      "value": "运行 Prism 测试用例"
+    },
+    {
+      "name": "TestAbility_label",
+      "value": "Prism Test"
+    }
+  ]
+}
