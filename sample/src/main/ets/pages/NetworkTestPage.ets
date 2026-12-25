@@ -6,15 +6,21 @@ import { http } from '@kit.NetworkKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { router } from '@kit.ArkUI';
 
-const OK_URL: string = 'https://www.example.com/';
+/** 一言公开接口，免费、免 Key、返回 JSON。分类限定为文学与哲学，避免随机到不合适的内容。 */
+const OK_URL: string = 'https://v1.hitokoto.cn/?c=d&c=k';
 const FAIL_URL: string = 'http://127.0.0.1:9/prism-ping';
+
+interface HitokotoResp {
+  hitokoto?: string;
+  from?: string;
+}
 
 @Entry
 @Component
 struct NetworkTestPage {
   @State private result: string = '尚未发起请求';
 
-  /** 请求一个真实存在的公网地址，带上自定义请求头便于在面板里核对。 */
+  /** 请求一言的公开接口，带上自定义请求头便于在面板里核对。 */
   private requestOk(): void {
     this.result = '请求中…';
     const req: http.HttpRequest = http.createHttp();
@@ -28,8 +34,17 @@ struct NetworkTestPage {
         'Accept-Language': 'zh-CN'
       }
     }).then((resp: http.HttpResponse) => {
-      const len: number = typeof resp.result === 'string' ? (resp.result as string).length : 0;
-      this.result = `成功 · HTTP ${resp.responseCode} · 响应 ${len} 字符`;
+      const text: string = typeof resp.result === 'string' ? (resp.result as string) : '';
+      let brief: string = `响应 ${text.length} 字符`;
+      try {
+        const obj: HitokotoResp = JSON.parse(text) as HitokotoResp;
+        if (obj.hitokoto) {
+          brief = obj.from ? `「${obj.hitokoto}」 —— ${obj.from}` : `「${obj.hitokoto}」`;
+        }
+      } catch (e) {
+        // 响应不是预期 JSON 时退回字符数，不影响本次验证
+      }
+      this.result = `成功 · HTTP ${resp.responseCode} · ${brief}`;
       console.info(`[Sample] 请求成功：${resp.responseCode}`);
       req.destroy();
     }).catch((e: BusinessError) => {
