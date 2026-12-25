@@ -1,0 +1,26 @@
+name: guard
+
+# 第二道闸的回归测试：release 依赖检查脚本的判定逻辑是否正确。
+# 纯 Node，不需要鸿蒙 SDK，几十毫秒跑完。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    name: release 闸门判定
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 跑 prism-guard-core 的场景测试
+        run: node scripts/test-guard.js

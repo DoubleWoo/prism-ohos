@@ -1,0 +1,25 @@
+name: docs
+
+# 文档链接检查：README 与 docs 里的相对链接、图片引用必须指向真实存在的文件。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    name: 文档链接
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 检查本地引用
+        run: node scripts/check-links.js

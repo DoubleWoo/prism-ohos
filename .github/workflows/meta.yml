@@ -1,0 +1,26 @@
+name: meta
+
+# 版本与包元数据一致性：包版本、示例应用版本、CHANGELOG 标题、tag 必须对得上。
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  meta:
+    name: 版本一致性
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 检查版本与元数据
+        run: node scripts/check-meta.js
