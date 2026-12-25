@@ -1,0 +1,6 @@
+{
+  "name": "libprism_net.so",
+  "types": "./Index.d.ts",
+  "version": "1.0.0",
+  "description": "Prism native HTTP global interceptor bridge"
+}

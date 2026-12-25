@@ -1,0 +1,17 @@
+{
+  "name": "@prism/ohos",
+  "version": "1.0.0",
+  "description": "HarmonyOS in-app debug toolkit",
+  "main": "Index.ets",
+  "author": "wuxiaoyang <wuxiaoyang@hrfax.com>",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/DoubleWoo/prism-ohos",
+  "homepage": "https://github.com/DoubleWoo/prism-ohos#readme",
+  "keywords": [
+    "harmonyos",
+    "debug",
+    "devtools",
+    "prism"
+  ],
+  "dependencies": {}
+}

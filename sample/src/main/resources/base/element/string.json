@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Prism sample module"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Prism sample entry"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Prism Sample"
+    }
+  ]
+}

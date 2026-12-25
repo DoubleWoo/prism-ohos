@@ -1,0 +1,11 @@
+{
+  "name": "@prism/ohos-no-op",
+  "version": "1.0.0",
+  "description": "No-op stub of Prism, safe to include in release builds",
+  "main": "Index.ets",
+  "author": "wuxiaoyang <wuxiaoyang@hrfax.com>",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/DoubleWoo/prism-ohos",
+  "homepage": "https://github.com/DoubleWoo/prism-ohos#readme",
+  "dependencies": {}
+}

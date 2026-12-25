@@ -1,0 +1,27 @@
+# dependencies
+/node_modules
+/oh_modules
+**/oh_modules
+
+# build
+**/build
+**/.cxx
+/.hvigor
+**/.preview
+
+# IDE
+/.idea
+*.iml
+local.properties
+
+# os
+.DS_Store
+Thumbs.db
+
+# 开发过程截图，文档用图已精选到 docs/images
+/.shots
+/.refs
+
+# 崩溃转储 / 本地调试产物
+*.dmp
+*.har

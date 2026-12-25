@@ -1,0 +1,145 @@
+# 参与贡献
+
+Issue 与 PR 都欢迎。动手前请先看完本页——里面有几条 Prism 特有的硬约束，踩了会被打回。
+
+---
+
+## 第一原则：不伤害宿主
+
+Prism 是寄生在别人 App 里的调试工具。任何让宿主应用**行为改变、性能变差、功能异常**的改动，都视为 **P0 缺陷**，优先于一切新功能。
+
+具体到代码，这条原则展开成：
+
+- **不接管**：不替换 `errorManager`，不替换系统网络栈，不阻断请求，不拦截用户事件。
+- **不写入**：不写宿主 AppStorage、不写宿主数据库、不建 Preferences 文件、不改组件属性。
+- **不常驻**：不开后台定时器；采集要么手动触发，要么由用户显式开启并在关闭时立刻停。
+- **不改调用点**：宿主接入只要一行 `Prism.init()`，其余全部零侵入。**任何需要宿主改业务代码的方案都不接受**，哪怕它能让数据更全。
+
+## 第二原则：只对 debug 生效
+
+三道闸不许削弱：
+
+1. 运行期 `PrismGuard.assertDebugOnly()`——读 `appInfo.debug`，为 false 或读取失败都必须抛异常。
+2. 构建期 `hvigor/check-prism-plugin.ts` 与 `scripts/check-prism.js`。
+3. `@prism/ohos-no-op` 与主包 API 必须保持**完全一致**。
+
+改公开 API 时三处一起改：`prism_har/Index.ets`、`prism-no-op/Index.ets`、`prism-no-op` 的实现。少一处就是 P0。
+
+## 第三原则：拿不到就说拿不到
+
+面板上的每个字段都必须能追溯到一个真实来源。禁止：
+
+- 猜值、兜底成看起来合理的假数据；
+- 把编码值原样丢给用户看；
+- 恒定不变的字段占位（那不如不显示）。
+
+数据有口径差异的，把差异写进 `docs/faq.md` 与 CHANGELOG，不要在代码里抹平。
+
+---
+
+## 环境准备
+
+| 项 | 说明 |
+|---|---|
+| DevEco Studio | 5.0 及以上，含 SDK（本项目在 API 26 上开发验证） |
+| Node.js | 用于 `scripts/` 下的闸门脚本 |
+| 设备 | 模拟器或真机，API 12+；网络模块需要 API 24+ |
+
+## 构建与运行
+
+把下面的 DevEco 安装路径换成你本机的。
+
+```powershell
+$env:DEVECO_SDK_HOME = "C:\Program Files\Huawei\DevEco Studio\sdk"
+Set-Location F:\code\Huawei\prism
+
+# 打 debug HAP
+& "C:\Program Files\Huawei\DevEco Studio\tools\hvigor\bin\hvigorw.bat" `
+  assembleHap --mode module -p product=default -p buildMode=debug --no-daemon
+```
+
+产物：`sample/build/default/outputs/default/sample-default-unsigned.hap`
+
+```powershell
+$hdc = "C:\Program Files\Huawei\DevEco Studio\sdk\default\openharmony\toolchains\hdc.exe"
+
+& $hdc install -r "F:\code\Huawei\prism\sample\build\default\outputs\default\sample-default-unsigned.hap"
+& $hdc shell aa start -a EntryAbility -b com.prism.sample
+```
+
+`aa start` 返回成功不代表画面已就绪，等 8–10 秒再操作。
+
+## 目录
+
+```
+prism_har/           主 HAR（@prism/ohos）
+  src/main/ets/
+    core/            Prism 入口、配置、状态、崩溃监听、构建闸
+    provider/        各模块的数据采集（视图/存储/数据库/偏好/文件/性能/网络/系统）
+    ui/              七个面板 + 悬浮球 + 迷你柱状图
+    model/           数据结构与阈值常量
+    utils/           日志、安全执行包装
+  src/main/cpp/      Native NAPI 桥接（dlopen 系统只读 HTTP 拦截器）
+prism-no-op/         空实现包（@prism/ohos-no-op）
+sample/              演示 App
+hvigor/              构建期闸门插件
+scripts/             闸门 CLI 与公共核心
+docs/                文档
+```
+
+## 代码约定
+
+### 注释
+
+**只写功能与逻辑说明**：这段代码在做什么、为什么这样做、边界在哪。
+
+禁止出现：开发时间、修改历史、版本号、"TODO 以后改成…"式的散话。版本沿革写进 `CHANGELOG.md`。
+
+```typescript
+// ✅ 说明行为与原因
+// 采集失败时保留上一次结果：面板空掉比显示旧数据更容易让人误判成"没数据"
+
+// ❌ 时间与历史
+// 2026-12-20 改成手动触发
+```
+
+### 样式
+
+- 中文注释，英文标识符；缩进 2 空格。
+- 类成员之间留一行空行，方法前写清用途，方法内不做逐行复述。
+- 所有跨模块调用包 `SafeRun`：调试工具自己出错只能丢失数据，不能让异常冒到宿主。
+- 定时器、监听器、native 回调都要有对应的释放路径，写在 `onDetach()` 或 `stop()` 里。
+
+### 常量与阈值
+
+红线阈值集中在 `model/` 下（`ViewTree.ets` 的节点数 / 深度 / 子节点数，`PerfStats.ets` 的卡顿系数等），不要在 UI 里写魔数。改阈值必须在 PR 描述里说明依据。
+
+## 提交前自检
+
+- [ ] `assembleHap` debug 通过，无新增告警
+- [ ] 装到设备后七模块逐一点开过一遍，没有空白页、没有报错日志
+- [ ] 面板开关十次、切 tab 二十次，内存不持续上涨
+- [ ] `node scripts/check-prism.js release --root .` 在移除依赖的情况下通过、保留依赖时失败
+- [ ] 改过公开 API 的，`prism-no-op` 已同步
+- [ ] 新增的定时器 / 监听 / native 引用都有释放路径
+- [ ] 相关文档已更新（尤其 `docs/modules.md` 的口径与限制）
+
+## PR
+
+- 一个 PR 只做一件事。重构与功能分开提。
+- 描述里写清：**现象 → 原因 → 做法 → 怎么验证的**。附截图或日志片段。
+- 涉及性能数据的改动，附改动前后同一操作的对比数字。
+- 涉及 host 行为的改动（哪怕是"只多一个监听"），请在描述里明确说明代价，并解释为什么不可避免。
+
+## Issue
+
+提 bug 请附：
+
+1. 设备型号 / 系统版本 / API 版本（`hdc shell param get const.ohos.apiversion`）；
+2. `[Prism]` 开头的日志片段；
+3. `PrismNetInterceptor.status()` 的输出（网络相关问题）；
+4. 复现步骤，尽量最小化。
+
+## License
+
+提交的代码默认以 [Apache-2.0](./LICENSE) 授权。

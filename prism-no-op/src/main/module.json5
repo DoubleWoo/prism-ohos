@@ -1,0 +1,11 @@
+{
+  "module": {
+    "name": "prism_no_op",
+    "type": "har",
+    "deviceTypes": [
+      "phone",
+      "tablet",
+      "2in1"
+    ]
+  }
+}

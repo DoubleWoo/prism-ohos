@@ -1,0 +1,11 @@
+{
+  "name": "sample",
+  "version": "1.0.0",
+  "description": "Prism sample application",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {
+    "@prism/ohos": "file:../prism_har"
+  }
+}

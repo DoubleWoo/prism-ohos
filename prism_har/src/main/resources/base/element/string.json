@@ -1,0 +1,12 @@
+{
+  "string": [
+    {
+      "name": "prism_name",
+      "value": "Prism"
+    },
+    {
+      "name": "prism_debug_only",
+      "value": "PRISM · DEBUG ONLY"
+    }
+  ]
+}
