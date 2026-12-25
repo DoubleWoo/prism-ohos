@@ -167,6 +167,78 @@ docs/                文档
 - [ ] 新增的定时器 / 监听 / native 引用都有释放路径
 - [ ] 相关文档已更新（尤其 `docs/modules.md` 的口径与限制）
 
+## 发布到 OHPM 中心仓
+
+两个包一起发，版本号必须同步。
+
+### 包内必须有这四个文件
+
+`prism_har/` 与 `prism-no-op/` 各自需要 `oh-package.json5`、`README.md`、`CHANGELOG.md`、`LICENSE`，缺一个或内容为空都过不了审核。注意这是模块目录下的副本，和仓库根的同名文件是两回事。
+
+### 一次性准备
+
+1. 在 https://ohpm.openharmony.cn 注册并完成实名认证
+2. 生成密钥对，**必须设密码**（空密码发布会被拒）：
+
+   ```bash
+   ssh-keygen -m PEM -t RSA -b 4096 -f <私钥路径>
+   ```
+
+3. 公钥上传到 个人中心 → 认证管理 → 新增
+4. 配发布码与地址：
+
+   ```bash
+   ohpm config set publish_id <个人中心复制的发布码>
+   ohpm config set publish_registry https://ohpm.openharmony.cn/ohpm
+   ohpm config set key_path <私钥路径>
+   ```
+
+5. 包名里的 `@prism` 是组织 scope，发布账号必须是该组织成员，且组织已通过认证 —— 新组织的审核要等，未通过时发布会报 `Failed to verify the OHPM package group`。
+
+### 配免交互密码
+
+`ohpm publish` 默认交互式询问私钥密码，在脚本或非 TTY 环境会直接卡住（底层调 `stdin.setRawMode`，管道里没有这个方法）。用 `key_passphrase` 一次性配好：
+
+```bash
+ohpm config encrypt --crypto_path <组件目录>   # 输入私钥密码，输出 security:xx:...
+ohpm config set crypto_path <组件目录>
+ohpm config set key_passphrase "security:xx:..."
+```
+
+之后 `publish` / `unpublish` 不再询问密码。组件目录就是解密的钥匙，要跟私钥一起备份。
+
+### 发布
+
+```bash
+# 1. 两个包都构建 release 产物（字节码，不含源码）
+hvigorw assembleHar --mode module -p module=prism_har@default  -p product=default -p buildMode=release --no-daemon
+hvigorw assembleHar --mode module -p module=prism_no_op@default -p product=default -p buildMode=release --no-daemon
+
+# 2. 校验包结构，不需要账号
+ohpm prepublish prism_har/build/default/outputs/default/prism_har.har
+ohpm prepublish prism-no-op/build/default/outputs/default/prism_no_op.har
+
+# 3. 提交审核
+ohpm publish prism_har/build/default/outputs/default/prism_har.har
+ohpm publish prism-no-op/build/default/outputs/default/prism_no_op.har
+```
+
+模块名是 `prism_no_op`（下划线），目录名是 `prism-no-op`（中划线），构建参数里用前者。
+
+### 常见报错
+
+| 报错 | 原因 |
+|---|---|
+| `contains source code` 警告 | 字节码 HAR 的通用告警。解包确认 `package/` 下只有 `.d.ets` 声明、没有 `.ets` 源码即可忽略 |
+| `Failed to verify the OHPM package group` | `@prism` 组织不存在、未认证，或当前账号不在组织内 |
+| 命令卡住且无输出 | 非交互环境下的密码提示。按上文配 `key_passphrase` |
+| `invalid fetch_timeout value` | `--ft` 单位是毫秒，取值 10000–360000 |
+| `sign info inconsistent`（安装时） | 设备上已有不同签名的同包名应用，先 `hdc uninstall` 再装 |
+
+### 签名
+
+本机签名材料在 `F:\code\Huawei\keystore`，`build-profile.json5` 里的密码是 DevEco 密文格式（依赖同目录 `material/` 解密），该文件已 `skip-worktree`，不进仓库。换机器需要重新生成密文。
+
 ## PR
 
 - 一个 PR 只做一件事。重构与功能分开提。
