@@ -2,6 +2,8 @@
 
 # Prism · 鸿蒙应用内调试工具
 
+[![guard](https://github.com/DoubleWoo/prism-ohos/actions/workflows/guard.yml/badge.svg)](https://github.com/DoubleWoo/prism-ohos/actions/workflows/guard.yml) [![meta](https://github.com/DoubleWoo/prism-ohos/actions/workflows/meta.yml/badge.svg)](https://github.com/DoubleWoo/prism-ohos/actions/workflows/meta.yml) [![docs](https://github.com/DoubleWoo/prism-ohos/actions/workflows/docs.yml/badge.svg)](https://github.com/DoubleWoo/prism-ohos/actions/workflows/docs.yml)
+
 > HarmonyOS in-app debug toolkit —— 一个包，七件事，常驻悬浮球唤起，release 一定带不进去。
 
 不连电脑、不改业务代码，把跑在设备上的鸿蒙 App 拆成**视图、数据、文件、崩溃、性能、网络、系统**七束光谱。
