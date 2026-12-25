@@ -44,12 +44,16 @@ Prism 采用**旁路观测**：不修改系统网络栈、不包装 WebSocket、
 
 ## 30 秒接入
 
-包尚未发布到 OHPM 中心仓，先以本地路径接入（把仓库里的 `prism_har/` 放到宿主工程同级目录）：
+在宿主**模块级** `oh-package.json5`（不是工程根那个）里加依赖，然后 Sync：
+
+```bash
+ohpm install @prism/ohos
+```
 
 ```json5
 // 宿主模块的 oh-package.json5（不是工程根那个）
 "dependencies": {
-  "@prism/ohos": "file:../prism_har"
+  "@prism/ohos": "1.0.0"
 }
 ```
 

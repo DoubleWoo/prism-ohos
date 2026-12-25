@@ -18,9 +18,25 @@
 
 ## 2. 加依赖
 
-### 方式 A：本地路径依赖（推荐先这样试）
+### 方式 A：从 OHPM 中心仓安装（推荐）
 
-把 `prism_har/` 目录拷到宿主工程里（或与宿主工程同级），在**模块级** `oh-package.json5`（不是工程根的那个）加：
+```bash
+ohpm install @prism/ohos
+```
+
+命令会自动写进模块级 `oh-package.json5`；手写等价：
+
+```json5
+{
+  "dependencies": {
+    "@prism/ohos": "1.0.0"
+  }
+}
+```
+
+### 方式 B：本地路径依赖
+
+改源码调试、或要基于仓库里未发布的分支开发时用这个。把 `prism_har/` 目录拷到宿主工程里（或与宿主工程同级），在**模块级** `oh-package.json5`（不是工程根的那个）加：
 
 ```json5
 {
@@ -30,11 +46,7 @@
 }
 ```
 
-然后在 DevEco 里执行 `ohpm install`，或直接 Sync。
-
-### 方式 B：从 OHPM 中心仓安装（尚未发布）
-
-`@prism/ohos` 还没有发布到 OHPM 中心仓，`ohpm install @prism/ohos` 现在会报找不到包。首次发布后本节会给出确切命令；在那之前请用方式 A 或方式 C。
+然后执行 `ohpm install`，或直接 Sync。
 
 ### 方式 C：作为 Module 引入
 
@@ -165,12 +177,12 @@ GitHub Actions 示例：
 
 ## 7. 第三道闸：no-op 换包
 
-如果宿主需要在 release 里保留 `Prism.init()` 调用（比如同一套代码打两个包），把依赖换成空实现包：
+如果宿主需要在 release 里保留 `Prism.init()` 调用（比如同一套代码打两个包），把依赖换成空实现包（同样已发布到中心仓）：
 
 ```json5
 {
   "dependencies": {
-    "@prism/ohos-no-op": "file:../prism-no-op"
+    "@prism/ohos-no-op": "1.0.0"
   }
 }
 ```
